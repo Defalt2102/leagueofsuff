@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>League of Suff</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍻</text></svg>">
+</head>
+<body>
+  <div id="landing" class="landing" hidden>
+    <h1>League of <span>Suff</span> 🍻</h1>
+    <p>Every kill puts a shot on the line. When you die, you drink them all.<br>Sync with your friends and let the overlay keep score.</p>
+    <div class="row"><button class="primary" id="create">Create a party</button></div>
+    <div class="or">or join one</div>
+    <form class="row" id="joinForm">
+      <input type="text" id="joinCode" placeholder="Party code" maxlength="12" autocomplete="off">
+      <button>Join</button>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <header>
+      <div class="logo">League of <span>Suff</span> 🍻</div>
+      <div class="pill">Party <code id="code"></code> <button id="copy">Copy invite link</button></div>
+      <div class="spacer"></div>
+      <div class="pill"><span class="dot" id="conn"></span><span id="connText">connecting</span></div>
+    </header>
+    <main>
+      <div class="stack">
+        <section class="panel">
+          <h2>Drinkers</h2>
+          <div class="members" id="members"></div>
+          <form class="add" id="addForm">
+            <input type="text" id="addId" placeholder="Add a friend by Riot ID, e.g. Bob#EUW" maxlength="40" autocomplete="off">
+            <button>Add</button>
+          </form>
+        </section>
+        <section class="panel">
+          <h2>Get your friends tracked</h2>
+          <ol class="steps">
+            <li>Everyone in the party runs the desktop app (or the headless agent) on their own PC:<br>
+              <code id="agentCmd"></code></li>
+            <li>The app detects your Riot ID once you are in a match and adds you here automatically.</li>
+            <li>One player in the match is enough to track every friend in that game. Friends in other games need their own agent.</li>
+          </ol>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="panel">
+          <h2>Live feed</h2>
+          <div class="feed" id="feed"></div>
+        </section>
+        <section class="panel">
+          <h2>House rules</h2>
+          <div class="rules" id="rules">
+            <label><span>Max shots per death<small>0 = no cap (please have a cap)</small></span><input type="number" id="maxShots" min="0" max="50"></label>
+            <label><span>Sip when dying with 0 on the line</span><input type="checkbox" id="sipOnZero"></label>
+            <label><span>Sip for giving up first blood</span><input type="checkbox" id="firstBloodSip"></label>
+            <label><span>Pentakill: everyone else drinks one</span><input type="checkbox" id="pentaParty"></label>
+            <button class="danger" id="reset">Reset tally</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-wrap" id="toasts"></div>
+  <script src="client.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "league-of-suff-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "League of Suff agent + in-game overlay",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^39.0.0"
+  }
+}

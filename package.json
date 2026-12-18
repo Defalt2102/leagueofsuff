@@ -1,0 +1,32 @@
+{
+  "name": "league-of-suff",
+  "version": "0.1.0",
+  "description": "Synced League of Legends drinking game: shots on the line for every kill, drink them when you die.",
+  "main": "server/index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "agent": "node agent/cli.js",
+    "mock": "node mock/mock-league.js",
+    "test": "node --test test/*.test.js",
+    "desktop": "cd desktop && npm start"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Defalt2102/leagueofsuff.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Defalt2102/leagueofsuff/issues"
+  },
+  "homepage": "https://github.com/Defalt2102/leagueofsuff#readme",
+  "dependencies": {
+    "selfsigned": "^5.5.0",
+    "ws": "^8.23.4"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

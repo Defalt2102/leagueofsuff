@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <!-- stand-in "game" backdrop for previewing the overlay; not real game art -->
+  <defs>
+    <radialGradient id="g" cx="45%" cy="55%" r="75%">
+      <stop offset="0" stop-color="#3d5a3a"/><stop offset=".6" stop-color="#22351f"/><stop offset="1" stop-color="#0f1a0e"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#g)"/>
+  <path d="M-50 760 C 400 560, 900 520, 1650 120" stroke="#6b5b3e" stroke-width="90" fill="none" opacity=".55"/>
+  <path d="M200 950 C 500 650, 700 420, 1100 -40" stroke="#2f5a7a" stroke-width="60" fill="none" opacity=".5"/>
+  <g fill="#1a2a17" opacity=".8">
+    <circle cx="260" cy="280" r="70"/><circle cx="1180" cy="640" r="90"/><circle cx="820" cy="190" r="55"/><circle cx="1400" cy="380" r="60"/>
+  </g>
+  <rect x="560" y="790" width="480" height="96" rx="12" fill="#0b0f17" opacity=".85"/>
+  <rect x="1360" y="660" width="230" height="230" rx="8" fill="#0b0f17" opacity=".85" stroke="#3a4a63"/>
+</svg>
