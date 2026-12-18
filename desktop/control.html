@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+  <title>League of Suff</title>
+  <style>
+    :root { --bg:#0b0f17; --panel:#131a26; --line:#263248; --text:#e8ecf3; --muted:#8a96ab; --gold:#f2c14e; --green:#4cd38a; --red:#ff5a5f; font-family:"Segoe UI",system-ui,sans-serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:22px; background:var(--bg); color:var(--text); }
+    h1 { margin:0 0 4px; font-size:24px; } h1 span { color:var(--gold); }
+    p.sub { margin:0 0 18px; color:var(--muted); font-size:13px; }
+    label { display:block; font-size:12px; color:var(--muted); margin:12px 0 4px; text-transform:uppercase; letter-spacing:1px; }
+    input[type=text] { width:100%; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:9px 12px; color:var(--text); font:inherit; }
+    .checks { display:flex; gap:18px; margin-top:12px; font-size:14px; }
+    .checks input { accent-color:var(--gold); }
+    .row { display:flex; gap:10px; margin-top:18px; }
+    button { flex:1; font:inherit; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text); cursor:pointer; }
+    button.primary { background:var(--gold); border-color:var(--gold); color:#1b1300; font-weight:700; }
+    .status { margin-top:18px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:14px; display:grid; gap:6px; }
+    .status div { display:flex; justify-content:space-between; }
+    .status span:first-child { color:var(--muted); }
+    .ok { color:var(--green); } .bad { color:var(--red); }
+    .log { margin-top:12px; font-size:13px; display:grid; gap:6px; max-height:150px; overflow:auto; }
+    .log div { background:var(--panel); border-left:3px solid var(--red); border-radius:6px; padding:6px 9px; }
+    .hint { color:var(--muted); font-size:12px; margin-top:12px; line-height:1.5; }
+  </style>
+</head>
+<body>
+  <h1>League of <span>Suff</span> 🍻</h1>
+  <p class="sub">Tracks your kills and calls your shots in-game.</p>
+
+  <label for="server">Party server</label>
+  <input type="text" id="server" placeholder="http://your-friend:3000">
+  <label for="party">Party code</label>
+  <input type="text" id="party" placeholder="ABCDE" maxlength="12">
+  <div class="checks">
+    <label style="all:unset"><input type="checkbox" id="overlay"> Show overlay</label>
+    <label style="all:unset"><input type="checkbox" id="sound"> Sound</label>
+  </div>
+  <div class="row">
+    <button class="primary" id="start">Start</button>
+    <button id="toggle">Overlay on/off</button>
+  </div>
+
+  <div class="status">
+    <div><span>Server</span><span id="sServer">off</span></div>
+    <div><span>League</span><span id="sLeague">off</span></div>
+    <div><span>You</span><span id="sMe">-</span></div>
+  </div>
+  <div class="log" id="log"></div>
+  <p class="hint">Set League to <b>Borderless</b> so the overlay can draw on top. Ctrl+Shift+O toggles the overlay. Open the party dashboard in a browser to manage friends and rules.</p>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let running = false;
+    function show(s) {
+      running = s.running;
+      $('start').textContent = running ? 'Stop' : 'Start';
+      $('sServer').textContent = s.server; $('sServer').className = s.server === 'connected' ? 'ok' : (s.running ? 'bad' : '');
+      $('sLeague').textContent = s.league; $('sLeague').className = s.league === 'in game' ? 'ok' : '';
+      $('sMe').textContent = s.me || '-';
+      if (s.entry && (s.entry.kind === 'drink' || s.entry.kind === 'penta')) {
+        const d = document.createElement('div'); d.textContent = s.entry.text; $('log').prepend(d);
+      }
+    }
+    window.suff.get().then(({ settings, status }) => {
+      $('server').value = settings.server; $('party').value = settings.party;
+      $('overlay').checked = settings.overlay; $('sound').checked = settings.sound;
+      show(status);
+    });
+    window.suff.onStatus(show);
+    $('start').onclick = async () => {
+      if (running) return window.suff.stop();
+      const r = await window.suff.start({ server: $('server').value.trim(), party: $('party').value.trim(), overlay: $('overlay').checked, sound: $('sound').checked });
+      if (!r.ok) alert(r.error);
+    };
+    $('toggle').onclick = () => window.suff.toggleOverlay();
+  </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>League of Suff overlay</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Transparent so it can sit on top of the game (desktop app, or OBS browser source). */
+    html, body { background: transparent !important; overflow: hidden; height: 100%; }
+    body.preview { background: url("preview-bg.svg") center/cover !important; }
+    .tally {
+      position: fixed; right: 18px; top: 50%; transform: translateY(-50%);
+      background: rgba(10, 14, 22, 0.72); border: 1px solid rgba(242, 193, 78, 0.35); border-radius: 12px;
+      padding: 10px 12px; min-width: 190px; font-size: 14px; backdrop-filter: blur(4px);
+    }
+    .tally h3 { margin: 0 0 6px; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); }
+    .row { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+    .row .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row .n.me { color: var(--gold); font-weight: 700; }
+    .row .s { font-weight: 800; font-size: 18px; min-width: 26px; text-align: right; font-variant-numeric: tabular-nums; }
+    .row .s.hot { color: var(--red); }
+    .row .t { color: var(--muted); font-size: 12px; min-width: 34px; text-align: right; }
+    .legend { color: var(--muted); font-size: 10px; margin-top: 6px; display: flex; justify-content: space-between; }
+    .toast-wrap { top: 12vh; }
+  </style>
+</head>
+<body>
+  <div class="tally" id="tally"><h3>🍻 On the line</h3><div id="rows"></div><div class="legend"><span>name</span><span>line · drunk</span></div></div>
+  <div class="toast-wrap" id="toasts"></div>
+  <script src="client.js"></script>
+  <script>
+    const p = new URLSearchParams(location.search);
+    const party = (p.get('party') || '').toUpperCase();
+    const me = (p.get('me') || '').toLowerCase();
+    if (p.has('preview')) document.body.classList.add('preview');
+    if (p.get('tally') === '0') document.getElementById('tally').hidden = true;
+    const rows = document.getElementById('rows');
+
+    function toast(title, big, cls) {
+      const el = document.createElement('div');
+      el.className = `toast ${cls || ''}`;
+      el.innerHTML = `${esc(title)}<span class="big">${esc(big)}</span>`;
+      document.getElementById('toasts').appendChild(el);
+      setTimeout(() => el.remove(), 7000);
+    }
+
+    if (!party) rows.innerHTML = '<div class="row">add ?party=CODE to the URL</div>';
+    else SuffClient(party, {
+      onState(s) {
+        const ms = [...s.members].sort((a, b) => b.streak - a.streak);
+        rows.innerHTML = ms.map((m) => {
+          const name = m.riotId.split('#')[0];
+          const isMe = me && (m.riotId.toLowerCase() === me || name.toLowerCase() === me.split('#')[0]);
+          return `<div class="row"><span class="n ${isMe ? 'me' : ''}">${esc(name)}</span><span class="s ${m.streak >= 3 ? 'hot' : ''}">${m.streak}</span><span class="t">${m.shots}</span></div>`;
+        }).join('') || '<div class="row" style="color:var(--muted)">no drinkers yet</div>';
+      },
+      onEvent(e) {
+        if (e.kind === 'drink' && (e.shots > 0 || e.sips > 0)) {
+          toast(`${e.who.split('#')[0]} died`, e.shots > 0 ? `DRINK ${e.shots} SHOT${e.shots > 1 ? 'S' : ''}` : '1 SIP', e.shots > 0 ? '' : 'gold');
+          if (p.get('sound') !== '0') ding(e.shots >= 3);
+        } else if (e.kind === 'penta') {
+          toast(`PENTAKILL by ${e.who.split('#')[0]}`, 'EVERYONE ELSE DRINKS', 'gold');
+          if (p.get('sound') !== '0') ding(true);
+        } else if (e.kind === 'multikill') {
+          toast(e.text, '', 'gold');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
